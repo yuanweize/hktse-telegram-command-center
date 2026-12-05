@@ -1,0 +1,58 @@
+import { escapeMarkdownV2 } from "../telegram-api.js";
+export type ReviewState = "in_review" | "blocked";
+export type Route = { enabled: boolean; companyId: string; chatId: string; topicId?: number; publicUrl: string };
+export type Snapshot = { id: string; companyId: string; identifier: string; status: string; statusVersion?: number; updatedAt?: string | Date; unblockDescriptor?: unknown; hiddenAt?: unknown };
+export type Event = { companyId: string; entityId?: string; eventType: string; payload: unknown };
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isRoute(value: unknown): value is Route {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Route;
+  if (r.enabled !== true || typeof r.companyId !== "string" || !uuid.test(r.companyId) || typeof r.chatId !== "string" || !/^-100[0-9]{5,}$/.test(r.chatId) || typeof r.publicUrl !== "string") return false;
+  if (r.topicId !== undefined && (!Number.isSafeInteger(r.topicId) || r.topicId <= 0)) return false;
+  try { const u = new URL(r.publicUrl); return u.protocol === "https:" && !u.username && !u.password && u.pathname === "/" && !u.search && !u.hash; } catch { return false; }
+}
+export function eventMatches(route: Route, event: Event): boolean {
+  if (!isRoute(route) || event.companyId !== route.companyId || event.eventType !== "issue.updated" || !event.entityId || !uuid.test(event.entityId)) return false;
+  if (!event.payload || typeof event.payload !== "object") return false;
+  const p = event.payload as {status?: string; _previous?: {status?: string}};
+  return (p.status === "in_review" || p.status === "blocked") && p._previous?.status !== p.status;
+}
+export function prepareReview(route: Route, event: Event, snapshot: Snapshot | null, hasPendingReview: boolean) {
+  if (!eventMatches(route, event) || !snapshot || snapshot.companyId !== route.companyId || snapshot.id !== event.entityId || snapshot.hiddenAt || !/^[A-Z][A-Z0-9]{0,15}-[0-9]+$/.test(snapshot.identifier)) return null;
+  const expected = (event.payload as {status: string}).status;
+  if (snapshot.status !== expected) return null;
+  if (snapshot.status === "in_review" && !hasPendingReview) return null;
+  if (snapshot.status === "blocked" && (!snapshot.unblockDescriptor || typeof snapshot.unblockDescriptor !== "object" || (snapshot.unblockDescriptor as {owner?: unknown}).owner !== "board")) return null;
+  const version = Number.isSafeInteger(snapshot.statusVersion) && snapshot.statusVersion! >= 0 ? String(snapshot.statusVersion) : null;
+  // A real status version is required. A generic updatedAt could change on unrelated comments.
+  if (!version) return null;
+  const label = snapshot.status === "in_review" ? "待审核 / Review required" : "需要负责人处理 / Owner action required";
+  return {
+    key: [route.companyId, route.chatId, route.topicId ?? 0, snapshot.id, version, snapshot.status].join(":"),
+    chatId: route.chatId,
+    topicId: route.topicId,
+    text: "*"+escapeMarkdownV2("HKTSE · "+label)+"*\n\n"+escapeMarkdownV2(snapshot.identifier)+"\n\n"+escapeMarkdownV2("请在 Paperclip 查看当前事项。"),
+    link: new URL("/issues/"+snapshot.id, route.publicUrl).href,
+  };
+}
+export type Notice = NonNullable<ReturnType<typeof prepareReview>>;
+export type Delivery = {phase:"sending"|"published"|"uncertain"; messageId?:number};
+export type DeliveryIO = {read:(key:string)=>Promise<unknown>; write:(key:string,value:Delivery)=>Promise<void>; send:(notice:Notice)=>Promise<number|null>};
+export function createDispatcher(io: DeliveryIO) {
+  // Serialization within one worker. Persistent sending claim survives restart.
+  // Multi-worker lease is a deployment gate; do not run multiple dispatchers on the same route.
+  let tail: Promise<unknown> = Promise.resolve();
+  return (notice: Notice): Promise<"duplicate"|"published"|"uncertain"> => {
+    const next = tail.then(async () => {
+      if (await io.read(notice.key) !== null) return "duplicate" as const;
+      await io.write(notice.key,{phase:"sending"});
+      let id: number|null;
+      try { id=await io.send(notice); } catch { id=null; }
+      if (!Number.isSafeInteger(id) || id! <= 0) { await io.write(notice.key,{phase:"uncertain"}); return "uncertain" as const; }
+      await io.write(notice.key,{phase:"published",messageId:id!});
+      return "published" as const;
+    });
+    tail=next.catch(()=>undefined);
+    return next;
+  };
+}
