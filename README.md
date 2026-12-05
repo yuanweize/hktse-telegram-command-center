@@ -11,7 +11,7 @@ An unofficial, independently maintained community extension for Paperclip, based
 - This project is not affiliated with or endorsed by Paperclip or Telegram. It aims to improve general-purpose commands, notifications and review workflows for self-hosted Paperclip users.
 - No bot token, company settings or operational data is bundled. No automatic npm publishing. Do not install alongside an official connector using the same bot unless inbound polling is disabled and routing is verified.
 
-See [development notes](DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a released HKTSE package.
+See [development notes](DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a release of this community project.
 
 ---
 
