@@ -19,7 +19,7 @@ npx paperclipai plugin target
 npx paperclipai plugin install paperclip-telegram-command-center@beta
 ```
 
-Check the target before installing. The plugin identifier is `paperclip-telegram-command-center`, not the original plugin ID. If beta is not yet available on npm, use the built package in the repository's [Releases](https://github.com/yuanweize/paperclip-telegram-command-center/releases) once published. Do not install an unbuilt checkout.
+Check the target before installing. The plugin identifier is `paperclip-telegram-command-center`, not the original plugin ID. If beta is not yet available on npm, use the verified TGZ and SHA256SUMS attached to the repository's [published GitHub releases](https://github.com/yuanweize/paperclip-telegram-command-center/releases). Download both and verify the checksum before installing locally; never install an unbuilt checkout.
 
 1. In Paperclip, create a secret for your dedicated BotFather token and select its reference in the plugin settings. Never put tokens in issues or logs.
 2. Configure destination chat and, where needed, Topic IDs. Keep interactive commands and inbound replies disabled for notification-only deployments.
