@@ -43,9 +43,12 @@
     "esbuild": "0.28.1",
     "nanoid": "3.3.18"
   },
-  "private": true,
   "description": "Independent community Telegram command center for Paperclip; pre-release.",
   "engines": {
-    "node": ">=24.11.0"
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

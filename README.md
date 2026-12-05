@@ -1,21 +1,54 @@
 # Paperclip Telegram Command Center
 
-**Development preview — not a production-ready release.**
+[![CI](https://github.com/yuanweize/paperclip-telegram-command-center/actions/workflows/ci.yml/badge.svg)](https://github.com/yuanweize/paperclip-telegram-command-center/actions/workflows/ci.yml)
+[![npm beta](https://img.shields.io/npm/v/paperclip-telegram-command-center/beta)](https://www.npmjs.com/package/paperclip-telegram-command-center)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Planned independent pre-release: `0.9.0-beta.1`. Its plugin ID is `paperclip-telegram-command-center`; it is not an in-place replacement for the original plugin. Do not copy settings or reuse a native Telegram connector token blindly.
+An independent, unofficial Telegram command and notification extension for [Paperclip](https://github.com/paperclipai/paperclip). Based on [Matt Van Horn's original plugin](https://github.com/mvanhorn/paperclip-plugin-telegram), with its MIT license, attribution, and Git history preserved.
 
-Interactive commands and inbound replies are disabled by default; enabling them requires an explicit Telegram user allowlist. Group membership alone is not authorization.
+> **Beta / development preview.** Tested with Paperclip 2026.1202.0 SDK dependencies. Live-host acceptance is pending. Do not rely on this preview for unattended financial or legal approvals. The new review notification module is not wired to live events yet.
 
-An unofficial, independently maintained community extension for Paperclip, based on [Matt Van Horn's paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram). Thank you to Matt and all upstream contributors. The original MIT license, copyright notice and Git history are retained. The source is being extended for safer, modular notification and decision workflows in current Paperclip hosts.
+## Quick start
 
-- Upstream baseline: `12be2bb2fc7693de9f2480f05cb45feaa19725c3` (0.8.1).
-- Added scoped review/blocked notification core and delivery deduplication (not yet connected to the production worker).
-- Fixed structured scope-denial handling across SDK module instances without weakening authorization.
-- Integrated secret-reference settings compatibility and bundled settings UI, preserving pinned secret versions.
-- This project is not affiliated with or endorsed by Paperclip or Telegram. It aims to improve general-purpose commands, notifications and review workflows for self-hosted Paperclip users.
-- No bot token, company settings or operational data is bundled. No automatic npm publishing. Use a separate BotFather token if interactive features are enabled alongside a native connector. Do not configure two consumers for the same bot.
+Requirements: a running Paperclip instance with plugin support, Node.js 24 LTS (24.11 or newer), and a dedicated Telegram bot created using [BotFather](https://t.me/BotFather).
 
-See [development notes](DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a release of this community project.
+After the beta is available on npm, enter `paperclip-telegram-command-center@beta` in the Paperclip Plugins installation screen, or use the official CLI in the environment configured for your Paperclip instance:
+
+```bash
+npx paperclipai plugin target
+npx paperclipai plugin install paperclip-telegram-command-center@beta
+```
+
+Check the target before installing. The plugin identifier is `paperclip-telegram-command-center`, not the original plugin ID. If beta is not yet available on npm, use the built package in the repository's [Releases](https://github.com/yuanweize/paperclip-telegram-command-center/releases) once published. Do not install an unbuilt checkout.
+
+1. In Paperclip, create a secret for your dedicated BotFather token and select its reference in the plugin settings. Never put tokens in issues or logs.
+2. Configure destination chat and, where needed, Topic IDs. Keep interactive commands and inbound replies disabled for notification-only deployments.
+3. For interactive use, explicitly allow your Telegram user ID and optionally the permitted chat IDs. Enable the interactive mode only after configuring the allowlist. Group membership alone grants no permission.
+4. Save, check plugin health, and test with a harmless command or synthetic issue. Preserve native approval controls. Do not supply a broad Board API token to an AI agent.
+
+**Native Telegram coexistence:** use a dedicated bot token for this plugin. A native connector and plugin must not both consume updates from the same bot. This project is not a replacement for native identity linkage, task authorization, or approvals.
+
+## What's included
+
+- Existing upstream notifications, command routing, topic configuration and agent interaction features.
+- Explicit user allowlisting and default-off inbound/command modes.
+- Compatibility with structured invocation-scope errors and pinned secret references.
+- Independent package/plugin identity; current SDK and test dependencies.
+- Experimental review-notification core with deduplication (not enabled in the worker).
+
+## Releases and development
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm audit
+```
+
+CI runs on pull requests and pushes to main. Published GitHub releases trigger the pinned `publish.yml` workflow, which checks tag/package version, builds, tests and audits, then uses npm Trusted Publishing (OIDC). Prereleases use the npm `beta` dist-tag; stable releases use `latest`. The first interactive publish and the npm trusted-publisher binding are maintainer setup steps. See [RELEASING.md](RELEASING.md).
+
+See [development notes](DEVELOPMENT.md). The historical upstream documentation below is provided for reference; its original package name and installation commands do not install this fork.
 
 ---
 
@@ -139,7 +172,7 @@ This is that plugin.
 - Reply to any bot notification to route your message back to Paperclip
 - Replies to issue notifications create issue comments automatically
 - Replies to escalation notifications resolve the escalation as a human reply
-- Enable/disable with `enableInbound` config toggle (default: true)
+- Enable/disable with `enableInbound` config toggle (default: false in this fork)
 
 ### Daily digest
 - Configurable digest summaries posted to your Telegram chats
@@ -209,8 +242,8 @@ Before filing a bug, confirm which Paperclip host this plugin is actually talkin
 | `paperclipBaseUrl` | No | Internal Paperclip API URL (default: http://localhost:3100) |
 | `paperclipBoardApiTokenRef` | No | Advanced/manual secret reference to a Paperclip board API token used by Telegram approval buttons and `/approve` commands. Prefer the Board Access Connection settings UI when available |
 | `paperclipPublicUrl` | No | Public URL for issue links in messages |
-| `enableCommands` | No | Enable bot commands (default: true) |
-| `enableInbound` | No | Route Telegram replies to issues (default: true) |
+| `enableCommands` | No | Enable bot commands (default: false) |
+| `enableInbound` | No | Route Telegram replies to issues (default: false) |
 | `onlyNotifyBoardApprovals` | No | When enabled, send Telegram approval notifications only for `request_board_approval` approvals |
 | `notifyOnAgentError` | No | Send agent failure notifications (default: true) |
 | `notifyOnAgentRunStarted` | No | Send agent run-start lifecycle notifications (default: false) |
