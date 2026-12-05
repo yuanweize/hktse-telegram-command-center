@@ -121,7 +121,7 @@ type PluginConfigResponse = {
   configJson?: Record<string, unknown> | null;
 } | null;
 
-const TELEGRAM_PLUGIN_ID = "paperclip-plugin-telegram";
+const TELEGRAM_PLUGIN_ID = "paperclip-telegram-command-center";
 
 const DEFAULT_ROUTING_CONFIG: TelegramRoutingConfig = {
   defaultChatId: "",

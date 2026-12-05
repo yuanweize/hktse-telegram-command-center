@@ -2,6 +2,8 @@
 
 **Development preview — not a production-ready release.**
 
+Planned independent pre-release: `0.9.0-beta.1`. Its plugin ID is `paperclip-telegram-command-center`; it is not an in-place replacement for the original plugin. Do not copy settings or reuse a native Telegram connector token blindly.
+
 Interactive commands and inbound replies are disabled by default; enabling them requires an explicit Telegram user allowlist. Group membership alone is not authorization.
 
 An unofficial, independently maintained community extension for Paperclip, based on [Matt Van Horn's paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram). Thank you to Matt and all upstream contributors. The original MIT license, copyright notice and Git history are retained. The source is being extended for safer, modular notification and decision workflows in current Paperclip hosts.
@@ -158,7 +160,7 @@ This is that plugin.
 - If a topic ID is empty, the plugin keeps its existing behavior. Digest messages in forum groups fall back to the General topic.
 - `onlyNotifyBoardApprovals` can restrict approval notifications to `request_board_approval` approvals so internal CEO approvals stay inside Paperclip.
 
-## Install
+## Original upstream installation (reference only)
 
 ```bash
 npm install paperclip-plugin-telegram
