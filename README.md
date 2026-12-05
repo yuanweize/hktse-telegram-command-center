@@ -1,3 +1,18 @@
+# HKTSE Telegram Command Center
+
+**Development preview — not a production-ready release.**
+
+An independently maintained downstream project based on [Matt Van Horn's paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram). Thank you to Matt and all upstream contributors. The original MIT license, copyright notice and Git history are retained. The source is being extended for safer, modular notification and decision workflows in current Paperclip hosts.
+
+- Upstream baseline: `12be2bb2fc7693de9f2480f05cb45feaa19725c3` (0.8.1).
+- Added scoped review/blocked notification core and delivery deduplication (not yet connected to the production worker).
+- Fixed structured scope-denial handling across SDK module instances without weakening authorization.
+- No bot token, company settings or operational data is bundled. No automatic npm publishing. Do not install alongside an official connector using the same bot unless inbound polling is disabled and routing is verified.
+
+See [development notes](HKTSE-DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a released HKTSE package.
+
+---
+
 # paperclip-plugin-telegram
 
 [![npm](https://img.shields.io/npm/v/paperclip-plugin-telegram)](https://www.npmjs.com/package/paperclip-plugin-telegram)
