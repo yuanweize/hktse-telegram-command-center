@@ -66,6 +66,7 @@ export function normalizeSecretRef(value: unknown): SecretRef | null {
  */
 export {
   persistedSecretRef,
+  mergeSettingsSecretRefs,
   secretIdFromRef,
   withPersistedSecretRefs,
   type PersistedSecretRef,

@@ -58,3 +58,20 @@ export function withPersistedSecretRefs<T extends Record<string, unknown>>(confi
   }
   return next as T;
 }
+
+/** Merge picker values without silently dropping an unchanged secret's version pin. */
+export function mergeSettingsSecretRefs(
+  current: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> {
+  const next = { ...current, ...patch };
+  for (const key of SECRET_REF_CONFIG_KEYS) {
+    const value = patch[key];
+    if (typeof value !== "string") continue;
+    const secretId = readSecretId(value);
+    if (!secretId || secretId.toLowerCase() !== readSecretId(current[key]).toLowerCase()) continue;
+    const version = readPinnedVersion(current[key]);
+    if (version !== undefined) next[key] = { type: "secret_ref", secretId, version };
+  }
+  return withPersistedSecretRefs(next);
+}

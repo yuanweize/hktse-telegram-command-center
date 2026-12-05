@@ -1,3 +1,4 @@
+import { mergeSettingsSecretRefs } from "../src/ui/secret-ref-form.js";
 import { describe, expect, it } from "vitest";
 import {
   isValidSecretRef,
@@ -213,5 +214,30 @@ describe("settings form secret refs", () => {
     });
     expect(saved.transcriptionApiKeyRef).toBe("");
     expect(saved.paperclipPublicUrl).toBe("https://pmo.datactil.com");
+  });
+});
+
+describe("settings picker save roundtrip", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  const other = "22222222-2222-4222-8222-222222222222";
+  const keys = ["telegramBotTokenRef", "paperclipBoardApiTokenRef", "transcriptionApiKeyRef"];
+  for (const key of keys) {
+    it(`preserves the pinned version for unchanged ${key}`, () => {
+      const current = { [key]: { type: "secret_ref", secretId: id, version: 3 }, enabled: false };
+      expect(mergeSettingsSecretRefs(current, { [key]: id, enabled: true })).toEqual({
+        [key]: current[key], enabled: true,
+      });
+    });
+  }
+  it("uses latest for a different secret", () => {
+    const current = { telegramBotTokenRef: { type: "secret_ref", secretId: id, version: 3 } };
+    expect(mergeSettingsSecretRefs(current, { telegramBotTokenRef: other }).telegramBotTokenRef)
+      .toEqual({ type: "secret_ref", secretId: other, version: "latest" });
+  });
+  it("preserves explicit version edits and clears", () => {
+    const current = { telegramBotTokenRef: { type: "secret_ref", secretId: id, version: 3 } };
+    const explicit = { type: "secret_ref", secretId: id, version: 4 };
+    expect(mergeSettingsSecretRefs(current, { telegramBotTokenRef: explicit }).telegramBotTokenRef).toEqual(explicit);
+    expect(mergeSettingsSecretRefs(current, { telegramBotTokenRef: "" }).telegramBotTokenRef).toBe("");
   });
 });

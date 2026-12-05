@@ -4,7 +4,7 @@ import {
   usePluginData,
   type PluginSettingsPageProps,
 } from "@paperclipai/plugin-sdk/ui";
-import { secretIdFromRef, withPersistedSecretRefs } from "./secret-ref-form.js";
+import { mergeSettingsSecretRefs, secretIdFromRef, withPersistedSecretRefs } from "./secret-ref-form.js";
 
 type BoardAccessRegistration = {
   configured: boolean;
@@ -973,7 +973,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setBoardConfigMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...boardConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, boardConfig);
       await savePluginConfig(nextConfig, companyId);
       setBoardSnapshot(boardConfig);
       setBoardConfigMessage({
@@ -997,7 +997,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setAccessMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...accessConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, accessConfig);
       await savePluginConfig(nextConfig, companyId);
       setAccessSnapshot(accessConfig);
       setAccessMessage({
@@ -1021,7 +1021,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setRoutingMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...routingConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, routingConfig);
       await savePluginConfig(nextConfig, companyId);
       setRoutingSnapshot(routingConfig);
       setRoutingMessage({
@@ -1045,7 +1045,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setConnectionMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...connectionConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, connectionConfig);
       await savePluginConfig(nextConfig, companyId);
       setConnectionSnapshot(connectionConfig);
       setConnectionMessage({
@@ -1069,7 +1069,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setMediaMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...mediaConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, mediaConfig);
       await savePluginConfig(nextConfig, companyId);
       setMediaSnapshot(mediaConfig);
       setMediaMessage({
@@ -1093,7 +1093,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setEscalationMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...escalationConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, escalationConfig);
       await savePluginConfig(nextConfig, companyId);
       setEscalationSnapshot(escalationConfig);
       setEscalationMessage({
@@ -1117,7 +1117,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
     setProactiveMessage(null);
     try {
       const currentConfig = await fetchPluginConfig(companyId);
-      const nextConfig = { ...currentConfig, ...proactiveConfig };
+      const nextConfig = mergeSettingsSecretRefs(currentConfig, proactiveConfig);
       await savePluginConfig(nextConfig, companyId);
       setProactiveSnapshot(proactiveConfig);
       setProactiveMessage({
