@@ -78,6 +78,7 @@ jobs:
             fi
           done
   publish:
+    if: vars.NPM_TRUSTED_PUBLISHING_ENABLED == 'true'
     needs: [build, release-asset]
     runs-on: ubuntu-latest
     permissions:
@@ -102,4 +103,19 @@ jobs:
           pkg="paperclip-telegram-command-center-$version.tgz"
           test -f "$pkg"
           if [[ "$version" == *-* ]]; then tag=beta; else tag=latest; fi
-          npm publish "./$pkg" --access public --tag "$tag" --provenance
+          # First publication may have been approved via npm staging.
+          # Treat the exact same immutable version as success, never overwrite.
+          expected="sha512-$(openssl dgst -sha512 -binary "$pkg" | openssl base64 -A)"
+          if existing=$(npm view "paperclip-telegram-command-center@$version" dist.integrity --registry=https://registry.npmjs.org 2>/tmp/npm-view-error); then
+            if [[ "$existing" != "$expected" ]]; then
+              echo "Registry version exists with unexpected integrity" >&2
+              exit 1
+            fi
+            echo "Exact verified version is already published"
+          else
+            if ! grep -q 'E404' /tmp/npm-view-error; then
+              echo "Cannot verify registry status; aborting publication" >&2
+              exit 1
+            fi
+            npm publish "./$pkg" --access public --tag "$tag" --provenance
+          fi
