@@ -1,15 +1,17 @@
-# HKTSE Telegram Command Center
+# Paperclip Telegram Command Center
 
 **Development preview — not a production-ready release.**
 
-An independently maintained downstream project based on [Matt Van Horn's paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram). Thank you to Matt and all upstream contributors. The original MIT license, copyright notice and Git history are retained. The source is being extended for safer, modular notification and decision workflows in current Paperclip hosts.
+An unofficial, independently maintained community extension for Paperclip, based on [Matt Van Horn's paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram). Thank you to Matt and all upstream contributors. The original MIT license, copyright notice and Git history are retained. The source is being extended for safer, modular notification and decision workflows in current Paperclip hosts.
 
 - Upstream baseline: `12be2bb2fc7693de9f2480f05cb45feaa19725c3` (0.8.1).
 - Added scoped review/blocked notification core and delivery deduplication (not yet connected to the production worker).
 - Fixed structured scope-denial handling across SDK module instances without weakening authorization.
+- Integrated secret-reference settings compatibility and bundled settings UI, preserving pinned secret versions.
+- This project is not affiliated with or endorsed by Paperclip or Telegram. It aims to improve general-purpose commands, notifications and review workflows for self-hosted Paperclip users.
 - No bot token, company settings or operational data is bundled. No automatic npm publishing. Do not install alongside an official connector using the same bot unless inbound polling is disabled and routing is verified.
 
-See [development notes](HKTSE-DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a released HKTSE package.
+See [development notes](DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a released HKTSE package.
 
 ---
 

@@ -26,12 +26,12 @@ export function prepareReview(route: Route, event: Event, snapshot: Snapshot | n
   const version = Number.isSafeInteger(snapshot.statusVersion) && snapshot.statusVersion! >= 0 ? String(snapshot.statusVersion) : null;
   // A real status version is required. A generic updatedAt could change on unrelated comments.
   if (!version) return null;
-  const label = snapshot.status === "in_review" ? "待审核 / Review required" : "需要负责人处理 / Owner action required";
+  const label = snapshot.status === "in_review" ? "Review required" : "Owner action required";
   return {
     key: [route.companyId, route.chatId, route.topicId ?? 0, snapshot.id, version, snapshot.status].join(":"),
     chatId: route.chatId,
     topicId: route.topicId,
-    text: "*"+escapeMarkdownV2("HKTSE · "+label)+"*\n\n"+escapeMarkdownV2(snapshot.identifier)+"\n\n"+escapeMarkdownV2("请在 Paperclip 查看当前事项。"),
+    text: "*"+escapeMarkdownV2("Paperclip · "+label)+"*\n\n"+escapeMarkdownV2(snapshot.identifier)+"\n\n"+escapeMarkdownV2("Open Paperclip to review this item."),
     link: new URL("/issues/"+snapshot.id, route.publicUrl).href,
   };
 }

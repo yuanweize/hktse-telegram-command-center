@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {isRoute,eventMatches,prepareReview,createDispatcher,type Route,type Snapshot,type Event} from "../src/hktse/review-notifications.js";
+import {isRoute,eventMatches,prepareReview,createDispatcher,type Route,type Snapshot,type Event} from "../src/notifications/review-notifications.js";
 const company="11111111-1111-4111-8111-111111111111", issue="22222222-2222-4222-8222-222222222222";
 const route:Route={enabled:true,companyId:company,chatId:"-100123456789",topicId:3,publicUrl:"https://example.invalid"};
 const ev:Event={companyId:company,entityId:issue,eventType:"issue.updated",payload:{status:"in_review",_previous:{status:"in_progress"},secret:"never send"}};
