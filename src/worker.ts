@@ -55,6 +55,7 @@ import type { EscalationEvent } from "./escalation.js";
 import { isTelegramUpdateAllowed, validateTelegramAllowlists } from "./allowlist.js";
 import { normalizeSecretRef, validateSecretRefFields } from "./secret-ref-validation.js";
 import { shouldNotifyApproval } from "./approval-routing.js";
+import { createPendingInteractionNotifier } from "./notifications/pending-interactions.js";
 import { isWorking } from "./agent-status.js";
 import { buildPaperclipAuthHeaders, fetchPaperclipApi } from "./paperclip-api.js";
 import { str } from "./coerce.js";
@@ -77,6 +78,7 @@ type TelegramConfig = {
   notifyOnIssueAssigned: boolean;
   onlyNotifyIfAssignedTo: string;
   notifyOnApprovalCreated: boolean;
+  notifyOnPendingInteractions: boolean;
   onlyNotifyBoardApprovals: boolean;
   notifyOnAgentError: boolean;
   notifyOnAgentRunStarted: boolean;
@@ -849,6 +851,11 @@ export const plugin = definePlugin({
     setupAcpOutputListener(ctx, () => runtime?.token ?? null);
 
     // --- Event subscriptions ---
+
+    const pendingInteractions = createPendingInteractionNotifier(ctx, ensureRuntime);
+    ctx.events.on("issue.updated", pendingInteractions.onEvent);
+    ctx.events.on("approval.created", pendingInteractions.onEvent);
+    ctx.jobs.register("check-pending-interactions", pendingInteractions.scan);
 
     ctx.events.on("issue.created", async (event: PluginEvent) => {
       const rt = ensureRuntime();

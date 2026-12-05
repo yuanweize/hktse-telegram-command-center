@@ -19,6 +19,7 @@ export const DEFAULT_CONFIG = {
   notifyOnIssueAssigned: false,
   onlyNotifyIfAssignedTo: "",
   notifyOnApprovalCreated: true,
+  notifyOnPendingInteractions: false,
   onlyNotifyBoardApprovals: false,
   notifyOnAgentError: true,
   notifyOnAgentRunStarted: false,
