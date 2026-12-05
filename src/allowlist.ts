@@ -1,6 +1,8 @@
 export type TelegramAllowlistConfig = {
   allowedTelegramUserIds?: unknown;
   allowedTelegramChatIds?: unknown;
+  enableCommands?: unknown;
+  enableInbound?: unknown;
 };
 
 export type TelegramAllowlistUpdate = {
@@ -30,8 +32,13 @@ export function validateTelegramAllowlists(config: TelegramAllowlistConfig): str
   const errors: string[] = [];
   for (const key of ["allowedTelegramUserIds", "allowedTelegramChatIds"] as const) {
     const value = config[key];
-    if (value === undefined || Array.isArray(value)) continue;
-    errors.push(`${key} must be an array of Telegram ID strings. Leave it empty to allow any ${key === "allowedTelegramUserIds" ? "user" : "chat"}.`);
+    if (value === undefined) continue;
+    const pattern = key === "allowedTelegramUserIds" ? /^[1-9][0-9]{0,15}$/ : /^-?[1-9][0-9]{0,15}$/;
+    if (Array.isArray(value) && value.every(id => typeof id === "string" && pattern.test(id.trim()) && Number.isSafeInteger(Number(id)))) continue;
+    errors.push(`${key} must be an array of valid Telegram ID strings.`);
+  }
+  if ((config.enableCommands === true || config.enableInbound === true) && normalizeAllowlist(config.allowedTelegramUserIds).size === 0) {
+    errors.push("Interactive Telegram access requires an explicit user allowlist.");
   }
   return errors;
 }
@@ -43,8 +50,10 @@ export function isTelegramUpdateAllowed(
   const allowedUserIds = normalizeAllowlist(config.allowedTelegramUserIds);
   const allowedChatIds = normalizeAllowlist(config.allowedTelegramChatIds);
 
-  if (allowedUserIds.size === 0 && allowedChatIds.size === 0) {
-    return true;
+  // Group membership is not authentication. Never authorize a user solely
+  // because they are in a configured group or because configuration is empty.
+  if (validateTelegramAllowlists(config).length > 0 || allowedUserIds.size === 0) {
+    return false;
   }
 
   const fromId = update.message?.from?.id ?? update.callback_query?.from.id;

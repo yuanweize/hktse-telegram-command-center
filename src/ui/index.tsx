@@ -159,8 +159,8 @@ const DEFAULT_BOARD_CONFIG: TelegramBoardConfig = {
 };
 
 const DEFAULT_ACCESS_CONFIG: TelegramAccessConfig = {
-  enableCommands: true,
-  enableInbound: true,
+  enableCommands: false,
+  enableInbound: false,
   allowedTelegramUserIds: [],
   allowedTelegramChatIds: [],
 };
@@ -1474,7 +1474,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
         <div style={{ display: "grid", gap: 4 }}>
           <h2 style={{ fontSize: 18, fontWeight: 700, lineHeight: "28px", margin: 0 }}>Bot Interaction & Access Control</h2>
           <p style={{ color: "#6b7280", margin: 0 }}>
-            Controls who can use the bot interactively. Empty allowlists are permissive; set both user and chat IDs for strict private-group access.
+            Controls who can use the bot interactively. Interactive access requires explicit user IDs. Set chat IDs too for strict private-group access.
           </p>
         </div>
 
@@ -1485,7 +1485,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
             label="Enable bot commands"
             onChange={(value) => updateAccessField("enableCommands", value)}
           >
-            Allow Telegram users to run commands such as /status, /issues, and /agents. Use allowlists when commands are enabled.
+            Allow Telegram users to run commands such as /status, /issues, and /agents. An explicit user allowlist is required.
           </CheckboxField>
           <CheckboxField
             checked={accessConfig.enableInbound}
@@ -1493,7 +1493,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
             label="Enable inbound replies"
             onChange={(value) => updateAccessField("enableInbound", value)}
           >
-            Route Telegram replies to Paperclip issue comments when a message replies to a bot notification. Use allowlists when inbound replies are enabled.
+            Route Telegram replies to Paperclip issue comments when a message replies to a bot notification. An explicit user allowlist is required.
           </CheckboxField>
           <ArrayField
             disabled={accessLoading || accessSaving}
@@ -1504,7 +1504,7 @@ export function TelegramSettingsPage({ context }: PluginSettingsPageProps): Reac
             placeholder="6395513943"
             value={accessConfig.allowedTelegramUserIds}
           >
-            Optional. One Telegram user ID per line. Leave empty to allow any user. Applies to commands, inbound replies, media intake, and button callbacks.
+            Required for interactive access. One Telegram user ID per line. Empty denies all inbound users. Applies to commands, inbound replies, media intake, and button callbacks.
           </ArrayField>
           <ArrayField
             disabled={accessLoading || accessSaving}

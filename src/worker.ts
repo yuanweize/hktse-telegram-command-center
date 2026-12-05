@@ -615,7 +615,7 @@ async function bootstrapRuntime(
   runtime = { companyId, config, token, baseUrl, publicUrl };
 
   // --- Register bot commands with Telegram ---
-  if (config.enableCommands) {
+  if (config.enableCommands && validateTelegramAllowlists(config).length === 0) {
     const allCommands = [
       ...BOT_COMMANDS,
       { command: "commands", description: "Manage custom workflow commands" },
@@ -664,7 +664,7 @@ async function pollUpdates(ctx: PluginContext): Promise<void> {
   let lastUpdateId = await getPersistedTelegramUpdateOffset(ctx);
   while (pollingActive) {
     const rt = runtime;
-    if (!rt || !(rt.config.enableCommands || rt.config.enableInbound)) {
+    if (!rt || !(rt.config.enableCommands || rt.config.enableInbound) || validateTelegramAllowlists(rt.config).length > 0) {
       await new Promise((r) => setTimeout(r, 2000));
       continue;
     }
@@ -1449,7 +1449,7 @@ export async function handleUpdate(
   boardApiToken?: string,
   connectCompanyIds?: readonly string[],
 ): Promise<void> {
-  if (!isTelegramUpdateAllowed(config, update)) {
+  if (!(config.enableCommands || config.enableInbound) || !isTelegramUpdateAllowed(config, update)) {
     const fromId = update.message?.from?.id ?? update.callback_query?.from.id;
     const chatId = update.message?.chat.id ?? update.callback_query?.message?.chat.id;
     ctx.logger.warn("Blocked unauthorized Telegram update", {

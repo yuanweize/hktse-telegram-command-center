@@ -2,6 +2,8 @@
 
 **Development preview — not a production-ready release.**
 
+Interactive commands and inbound replies are disabled by default; enabling them requires an explicit Telegram user allowlist. Group membership alone is not authorization.
+
 An unofficial, independently maintained community extension for Paperclip, based on [Matt Van Horn's paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram). Thank you to Matt and all upstream contributors. The original MIT license, copyright notice and Git history are retained. The source is being extended for safer, modular notification and decision workflows in current Paperclip hosts.
 
 - Upstream baseline: `12be2bb2fc7693de9f2480f05cb45feaa19725c3` (0.8.1).
@@ -9,7 +11,7 @@ An unofficial, independently maintained community extension for Paperclip, based
 - Fixed structured scope-denial handling across SDK module instances without weakening authorization.
 - Integrated secret-reference settings compatibility and bundled settings UI, preserving pinned secret versions.
 - This project is not affiliated with or endorsed by Paperclip or Telegram. It aims to improve general-purpose commands, notifications and review workflows for self-hosted Paperclip users.
-- No bot token, company settings or operational data is bundled. No automatic npm publishing. Do not install alongside an official connector using the same bot unless inbound polling is disabled and routing is verified.
+- No bot token, company settings or operational data is bundled. No automatic npm publishing. Use a separate BotFather token if interactive features are enabled alongside a native connector. Do not configure two consumers for the same bot.
 
 See [development notes](DEVELOPMENT.md). The original upstream documentation follows below; its npm package and installation commands refer to the original project, not a release of this community project.
 
@@ -211,7 +213,7 @@ Before filing a bug, confirm which Paperclip host this plugin is actually talkin
 | `notifyOnAgentError` | No | Send agent failure notifications (default: true) |
 | `notifyOnAgentRunStarted` | No | Send agent run-start lifecycle notifications (default: false) |
 | `notifyOnAgentRunFinished` | No | Send agent run-finish lifecycle notifications (default: false) |
-| `allowedTelegramUserIds` | No | Optional allowlist of Telegram user IDs allowed to use commands, inbound replies, media intake, and inline buttons. Empty means any user is allowed |
+| `allowedTelegramUserIds` | No | Required for interactive access. Empty denies inbound users |
 | `allowedTelegramChatIds` | No | Optional allowlist of Telegram chat IDs where commands, inbound replies, media intake, and inline buttons are accepted. Empty means any chat is allowed |
 | `topicRouting` | No | Map forum topics to projects (default: false) |
 | `digestMode` | No | Digest frequency: off, daily, bidaily, tridaily (default: off) |
@@ -230,7 +232,7 @@ Before filing a bug, confirm which Paperclip host this plugin is actually talkin
 
 ### Inbound security allowlists
 
-Telegram does not provide a BotFather setting to disable direct messages while still allowing group use. To safely enable `enableCommands` or `enableInbound`, configure one or both allowlists:
+Telegram does not provide a BotFather setting to disable direct messages while still allowing group use. To safely enable `enableCommands` or `enableInbound`, configure an explicit user allowlist and, optionally, a chat allowlist:
 
 - `allowedTelegramUserIds`: who may interact with the bot
 - `allowedTelegramChatIds`: where interactions are accepted
@@ -244,7 +246,7 @@ The allowlists apply to:
 - media intake
 - inline button callbacks
 
-Leave an allowlist empty only if that dimension should be unrestricted. After changing allowlists, save the plugin settings and restart the plugin if the new values are not picked up immediately.
+An empty user allowlist denies inbound access. An empty chat allowlist imposes no additional chat restriction. After changing allowlists, save the plugin settings and restart the plugin if the new values are not picked up immediately.
 
 ### Board access for approval actions
 
@@ -313,7 +315,7 @@ pnpm build
 
 Issues and PRs welcome at [github.com/mvanhorn/paperclip-plugin-telegram](https://github.com/mvanhorn/paperclip-plugin-telegram).
 
-Auto-publishes to npm on push to `main` via OIDC trusted publishing.
+Upstream used OIDC publishing. This independent repository does not auto-publish; releases require a reviewed build, compatibility and security checks, and maintainer authentication.
 
 ## Credits
 
