@@ -41,7 +41,7 @@ jobs:
           mkdir -p release-dist
           npm pack --ignore-scripts --pack-destination release-dist
           cd release-dist
-          sha256sum ./*.tgz > SHA256SUMS
+          sha256sum -- *.tgz > SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: verified-package
