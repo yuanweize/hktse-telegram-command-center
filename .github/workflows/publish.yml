@@ -1,0 +1,105 @@
+name: Publish npm package
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag (vX.Y.Z or vX.Y.Z-beta.N)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+      - name: Validate release identity
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json","utf8")); if (p.name!=="paperclip-telegram-command-center" || p.private || !/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(process.env.RELEASE_TAG) || process.env.RELEASE_TAG!=="v"+p.version) throw Error("Release identity mismatch");'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=moderate
+      - name: Pack exact release
+        run: |
+          mkdir -p release-dist
+          npm pack --ignore-scripts --pack-destination release-dist
+          cd release-dist
+          sha256sum ./*.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: verified-package
+          path: release-dist/
+          if-no-files-found: error
+  release-asset:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-package
+          path: release-dist
+      - name: Verify and attach to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          cd release-dist
+          sha256sum -c SHA256SUMS
+          # Never overwrite an existing published asset. Verify its digest instead.
+          for f in ./*.tgz SHA256SUMS; do
+            name=$(basename "$f")
+            remote=$(gh release view "$RELEASE_TAG" --json assets --jq ".assets[] | select(.name == \"$name\") | .digest")
+            local_hash="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            if [[ -z "$remote" ]]; then
+              gh release upload "$RELEASE_TAG" "$f"
+            elif [[ "$remote" != "$local_hash" ]]; then
+              echo "Release asset integrity mismatch: $name" >&2
+              exit 1
+            fi
+          done
+  publish:
+    needs: [build, release-asset]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-package
+          path: release-dist
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Publish verified package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          cd release-dist
+          sha256sum -c SHA256SUMS
+          version="${RELEASE_TAG#v}"
+          pkg="paperclip-telegram-command-center-$version.tgz"
+          test -f "$pkg"
+          if [[ "$version" == *-* ]]; then tag=beta; else tag=latest; fi
+          npm publish "./$pkg" --access public --tag "$tag" --provenance

@@ -7,7 +7,7 @@ const baseConfig = {
 };
 
 describe("isTelegramUpdateAllowed", () => {
-  it("allows all updates when allowlists are empty", () => {
+  it("rejects updates when allowlists are empty", () => {
     expect(isTelegramUpdateAllowed(baseConfig, {
       update_id: 1,
       message: {
@@ -16,7 +16,7 @@ describe("isTelegramUpdateAllowed", () => {
         chat: { id: 456, type: "private" },
         text: "/status",
       },
-    })).toBe(true);
+    })).toBe(false);
   });
 
   it("blocks messages from users outside the user allowlist", () => {
@@ -98,7 +98,7 @@ describe("isTelegramUpdateAllowed", () => {
     })).toBe(false);
   });
 
-  it("applies the chat allowlist to inline button callbacks", () => {
+  it("rejects callbacks with only a chat allowlist", () => {
     expect(isTelegramUpdateAllowed({
       allowedTelegramUserIds: [],
       allowedTelegramChatIds: ["-1001"],
@@ -114,7 +114,7 @@ describe("isTelegramUpdateAllowed", () => {
         },
         data: "approve_apr-1",
       },
-    })).toBe(true);
+    })).toBe(false);
   });
 });
 
@@ -132,8 +132,25 @@ describe("validateTelegramAllowlists", () => {
       allowedTelegramUserIds: "123",
       allowedTelegramChatIds: "-1001",
     })).toEqual([
-      "allowedTelegramUserIds must be an array of Telegram ID strings. Leave it empty to allow any user.",
-      "allowedTelegramChatIds must be an array of Telegram ID strings. Leave it empty to allow any chat.",
+      "allowedTelegramUserIds must be an array of valid Telegram ID strings.",
+      "allowedTelegramChatIds must be an array of valid Telegram ID strings.",
     ]);
+  });
+});
+
+describe("fail-closed interactive configuration", () => {
+  it.each([{ enableCommands: true }, { enableInbound: true }, { enableCommands: true, allowedTelegramChatIds: ["-1001"] }])("requires a user allowlist: %j", (config) => {
+    expect(validateTelegramAllowlists(config)).toContain("Interactive Telegram access requires an explicit user allowlist.");
+  });
+  it("permits outbound-only configuration with no allowed users", () => {
+    expect(validateTelegramAllowlists({ enableCommands: false, enableInbound: false })).toEqual([]);
+  });
+  it.each([[""], ["0"], ["-1"], ["1e3"], ["9999999999999999"], [123]])("rejects malformed or unsafe user IDs: %j", (...ids) => {
+    expect(validateTelegramAllowlists({ allowedTelegramUserIds: ids }).length).toBeGreaterThan(0);
+  });
+  it("permits an explicitly allowed user's callback in an allowed chat", () => {
+    expect(isTelegramUpdateAllowed({ allowedTelegramUserIds: ["123"], allowedTelegramChatIds: ["-1001"] }, {
+      update_id: 1, callback_query: { from: { id: 123 }, message: { chat: { id: -1001 } } },
+    })).toBe(true);
   });
 });

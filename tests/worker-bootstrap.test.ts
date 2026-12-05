@@ -382,7 +382,7 @@ describe("worker deliveries-only bootstrap", () => {
 
   it("stops polling on plugin.stopping without leaving the loop running", async () => {
     const { plugin } = await import("../src/worker.js");
-    const companyConfig = { telegramBotTokenRef: "ref-a", enableInbound: true };
+    const companyConfig = { telegramBotTokenRef: "ref-a", enableInbound: true, allowedTelegramUserIds: ["123"] };
     const { ctx, registered } = makeCtx({
       companies: [{ id: "company-a" }],
       configByCompany: { "company-a": companyConfig },
@@ -409,8 +409,8 @@ describe("worker deliveries-only bootstrap", () => {
   // use the rotated token.
   it("never starts a second getUpdates call when a token rotates while one is in flight", async () => {
     const { plugin } = await import("../src/worker.js");
-    const configA = { telegramBotTokenRef: "ref-a", enableInbound: true, enableCommands: true };
-    const configB = { telegramBotTokenRef: "ref-b", enableInbound: true, enableCommands: true };
+    const configA = { telegramBotTokenRef: "ref-a", enableInbound: true, enableCommands: true, allowedTelegramUserIds: ["123"] };
+    const configB = { telegramBotTokenRef: "ref-b", enableInbound: true, enableCommands: true, allowedTelegramUserIds: ["123"] };
     const { ctx } = makeCtx({
       companies: [{ id: "company-a" }],
       configByCompany: { "company-a": configA },
@@ -461,6 +461,7 @@ describe("worker deliveries-only bootstrap", () => {
             message: {
               message_id: 1,
               chat: { id: 111, type: "private" },
+              from: { id: 123 },
               text: "/help",
               entities: [{ type: "bot_command", offset: 0, length: 5 }],
             },

@@ -1,5 +1,5 @@
-export const PLUGIN_ID = "paperclip-plugin-telegram";
-export const PLUGIN_VERSION = "0.8.1";
+export const PLUGIN_ID = "paperclip-telegram-command-center";
+export const PLUGIN_VERSION = "0.9.0-beta.1";
 export const MAX_AGENTS_PER_THREAD = 5;
 
 export const DEFAULT_CONFIG = {
@@ -23,8 +23,8 @@ export const DEFAULT_CONFIG = {
   notifyOnAgentError: true,
   notifyOnAgentRunStarted: false,
   notifyOnAgentRunFinished: false,
-  enableCommands: true,
-  enableInbound: true,
+  enableCommands: false,
+  enableInbound: false,
   allowedTelegramUserIds: [] as string[],
   allowedTelegramChatIds: [] as string[],
   digestMode: "off" as "off" | "daily" | "bidaily" | "tridaily",
