@@ -486,3 +486,34 @@ describe("worker deliveries-only bootstrap", () => {
     expect(fetchUrls[1]).toContain("bot-token-b");
   });
 });
+
+describe("notification-only isolation", () => {
+  it("does not start a poller or allow inherited tools, actions and ACP output", async () => {
+    const { plugin } = await import("../src/worker.js");
+    const config = { telegramBotTokenRef: "ref-a", notificationOnly: true,
+      notifyOnPendingInteractions: true, approvalsChatId: "-1001234567890",
+      paperclipPublicUrl: "https://example.invalid", notifyOnIssueCreated: true };
+    const {ctx, registered} = makeCtx({companies: [{id:"company-a"}],
+      configByCompany: {"company-a":config}, resolveSecret: async () => "fixture-token"});
+    await plugin.definition.setup(ctx);
+    await plugin.definition.onConfigChanged!(config);
+    expect(ctx.http.fetch).not.toHaveBeenCalled();
+    expect(ctx.state.get).not.toHaveBeenCalled();
+    await emit(registered, "issue.created", issueCreatedEvent("company-a"));
+    await emit(registered, "plugin.paperclip-plugin-acp.output", {companyId:"company-a", payload:{}});
+    for (const [name, , callback] of vi.mocked(ctx.tools.register).mock.calls) {
+      expect(await (callback as any)({}, {companyId:"company-b", agentId:"agent-b"})).toHaveProperty("error");
+    }
+    for (const [name, callback] of vi.mocked(ctx.actions.register).mock.calls) {
+      expect(await (callback as any)({companyId:"company-b",chatId:"unapproved"})).toHaveProperty("error");
+    }
+    expect(sentMessages).toEqual([]);
+    expect(ctx.state.set).not.toHaveBeenCalled();
+    expect(ctx.http.fetch).not.toHaveBeenCalled();
+  });
+  it("rejects mutually incompatible inbound config", async () => {
+    const { plugin } = await import("../src/worker.js");
+    expect(await plugin.definition.onValidateConfig!({notificationOnly:true,enableInbound:true})).toHaveProperty("ok",false);
+    expect(await plugin.definition.onValidateConfig!({notificationOnly:true,enableCommands:true})).toHaveProperty("ok",false);
+  });
+});

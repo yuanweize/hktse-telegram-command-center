@@ -46,6 +46,7 @@ const manifest: PaperclipPluginManifestV1 = {
     type: "object",
     additionalProperties: true,
     properties: {
+      notificationOnly: { type: "boolean", default: false, title: "Pending-decision notifications only" },
       // Secret refs accept BOTH shapes on purpose.
       //
       // Older hosts store a bare secret UUID string. Current hosts validate
